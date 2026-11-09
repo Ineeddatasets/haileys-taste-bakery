@@ -1,0 +1,21 @@
+node_modules
+dist
+.env
+.env.local
+*.local
+.DS_Store
+
+# Backend
+backend/.venv
+backend/.env
+__pycache__/
+.pytest_cache/
+
+# Deployment secrets
+deploy/.env
+
+# Editor and tool settings
+.claude/
+.qodo/
+.vscode/
+.idea/

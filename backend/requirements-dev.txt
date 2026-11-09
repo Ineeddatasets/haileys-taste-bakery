@@ -1,0 +1,3 @@
+# Everything the API needs, plus the test runner. Servers install requirements.txt only.
+-r requirements.txt
+pytest==8.3.5

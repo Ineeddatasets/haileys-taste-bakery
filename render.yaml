@@ -1,0 +1,96 @@
+# Render Blueprint: the API and the website, with the database on TiDB Cloud.
+#
+# In Render: New > Blueprint, pick this repository, then fill in the values it
+# asks for. See backend/README.md, "Deploying on Render with TiDB Cloud".
+
+services:
+  # The FastAPI backend.
+  - type: web
+    name: haileys-api
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    # Prepare the database (tables, menu, first manager), then start serving.
+    # It runs on every start and never touches existing data.
+    startCommand: >-
+      python -m app.prestart &&
+      uvicorn app.main:app --host 0.0.0.0 --port $PORT
+      --workers $WEB_CONCURRENCY --proxy-headers --forwarded-allow-ips '*'
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.5
+      - key: ENVIRONMENT
+        value: production
+      - key: WEB_CONCURRENCY
+        value: "2"
+      - key: TIMEZONE
+        value: Asia/Manila
+      # Render generates a random 256-bit secret once and keeps it.
+      - key: JWT_SECRET
+        generateValue: true
+      # From TiDB Cloud's Connect dialog, in this form:
+      # mysql+pymysql://USER:PASSWORD@HOST:4000/haileys_bakery?charset=utf8mb4
+      - key: DATABASE_URL
+        sync: false
+      # The first manager account, created on the first start only.
+      - key: INITIAL_MANAGER_EMAIL
+        sync: false
+      - key: INITIAL_MANAGER_PASSWORD
+        sync: false
+      - key: INITIAL_MANAGER_NAME
+        value: Store Manager
+      # "true" loads demo accounts and sales. Only for a demo site.
+      - key: SEED_DEMO
+        value: "false"
+      # Optional. Left blank, emails and texts are recorded but not sent.
+      - key: MANAGER_EMAIL
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMS_API_URL
+        sync: false
+      - key: SMS_API_KEY
+        sync: false
+
+  # The website. It forwards /api to the backend, so the browser talks to
+  # one address and no cross-site settings are needed.
+  - type: web
+    name: haileys-web
+    runtime: static
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: VITE_API_BASE_URL
+        value: /api
+      - key: VITE_USE_MOCK
+        value: "false"
+      - key: VITE_SHOW_DEMO_ACCOUNTS
+        value: "false"
+    routes:
+      # If Render gives the API a different address than the one below,
+      # change it here or under the site's Redirects/Rewrites in Render.
+      - type: rewrite
+        source: /api/*
+        destination: https://haileys-api.onrender.com/*
+      # Every other path is a page of the single-page app.
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin

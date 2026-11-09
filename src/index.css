@@ -1,0 +1,173 @@
+@import "tailwindcss";
+
+@import "@fontsource-variable/schibsted-grotesk/index.css";
+@import "@fontsource/instrument-serif/400.css";
+@import "@fontsource/instrument-serif/400-italic.css";
+
+/* ------------------------------------------------------------------ *
+ * Design tokens.
+ * Structure and metrics are lifted from waabi.ai; the palette is
+ * re-pitched from cold industrial to oven-warm for the bakery.
+ * ------------------------------------------------------------------ */
+@theme {
+  --color-ink: #1b1512;
+  --color-ink-soft: #3a2e27;
+  --color-ground: #f4efe6;
+  --color-ground-2: #eae3d6;
+  --color-paper: #fffcf7;
+  --color-accent: #c8452f;
+  --color-accent-deep: #a3341f;
+  --color-honey: #e8a33d;
+  --color-muted: #8a7d72;
+  --color-line: #d9d0c0;
+
+  --font-sans: "Schibsted Grotesk Variable", "Schibsted Grotesk", ui-sans-serif,
+    system-ui, sans-serif;
+  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
+
+  /* Waabi's display metrics: 150px / 0.85 / -0.043em, fluid to mobile. */
+  --text-display: clamp(3.25rem, 11.5vw, 9.375rem);
+  --text-display--line-height: 0.85;
+  --text-display--letter-spacing: -0.043em;
+
+  --text-h2: clamp(2.25rem, 5.4vw, 3.75rem);
+  --text-h2--line-height: 0.9;
+  --text-h2--letter-spacing: -0.03em;
+
+  --text-h3: clamp(1.5rem, 2.6vw, 2.5rem);
+  --text-h3--line-height: 1.1;
+  --text-h3--letter-spacing: -0.02em;
+
+  --text-lead: clamp(1.0625rem, 1.5vw, 1.3125rem);
+  --text-lead--line-height: 1.5;
+
+  --text-eyebrow: 0.6875rem;
+  --text-eyebrow--line-height: 1;
+  --text-eyebrow--letter-spacing: 0.18em;
+
+  --spacing-band: clamp(4.5rem, 9vw, 7.5rem); /* the 120px section rhythm */
+  --spacing-gutter: 1.5rem;                   /* 24px */
+
+  --radius-card: 0.75rem;                     /* 12px */
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Lenis drives scrolling; native smooth behaviour fights it. */
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+
+  body {
+    background-color: var(--color-ground);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-synthesis-weight: none;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-paper);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  h1, h2, h3, h4 {
+    font-weight: 400;
+    text-wrap: balance;
+  }
+
+  /* Blunt the whole motion system for anyone who asked us to. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@utility gutter {
+  padding-inline: var(--spacing-gutter);
+}
+
+@utility shell {
+  width: 100%;
+  max-width: 96rem;
+  margin-inline: auto;
+  padding-inline: var(--spacing-gutter);
+}
+
+@utility band {
+  padding-block: var(--spacing-band);
+}
+
+/* An emphasised word inside a grotesque headline. This single move is
+   what warms the type up enough to read as a bakery. */
+@utility em-serif {
+  font-family: var(--font-serif);
+  font-style: italic;
+  letter-spacing: -0.02em;
+}
+
+@utility eyebrow {
+  font-size: var(--text-eyebrow);
+  line-height: 1;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+/* Hides the scrollbar on the horizontal product rail without
+   disabling the scrolling itself. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes drift {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  50%  { transform: translate3d(2%, -3%, 0) scale(1.06); }
+  100% { transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes steam {
+  0%   { opacity: 0; transform: translateY(0) scaleX(1); }
+  25%  { opacity: 0.5; }
+  100% { opacity: 0; transform: translateY(-70px) scaleX(1.5); }
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+@keyframes marquee-y {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-50%); }
+}

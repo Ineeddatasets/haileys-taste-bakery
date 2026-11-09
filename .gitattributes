@@ -1,0 +1,6 @@
+# Keep Unix line endings everywhere so Docker and Render (Linux) read the
+# files exactly as written, whatever the editor on Windows does.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.pdf binary
