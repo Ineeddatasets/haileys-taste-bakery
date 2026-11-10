@@ -313,3 +313,9 @@ def test_tidb_cloud_connects_over_verified_tls(monkeypatch):
     assert connect_args("mysql+pymysql://u:p@db.example.com/x")["ssl_ca"] == "/etc/ssl/certs/ca.pem"
     monkeypatch.setattr(get_settings(), "database_ssl", False)
     assert connect_args(tidb) == {}
+
+
+def test_the_api_address_explains_itself(client):
+    response = client.get("/")
+    assert response.status_code == 200 and "website" in response.json()["note"]
+    assert client.head("/").status_code == 200

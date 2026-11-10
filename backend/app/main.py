@@ -123,6 +123,18 @@ async def unexpected_error(request: Request, exc: Exception):
                         content={"detail": "Something went wrong on our side. Please try again."})
 
 
+@app.api_route("/", methods=["GET", "HEAD"], tags=["meta"])
+def root():
+    """The API has no pages of its own. Anyone who opens its address in a
+    browser is told what it is, instead of a bare "Not Found"."""
+    return {
+        "service": settings.app_name,
+        "status": "ok",
+        "note": "This is the bakery's API. The website is the separate haileys-web service.",
+        "health": "/health",
+    }
+
+
 @app.get("/health", tags=["meta"])
 def health():
     """For load balancers and container health checks: 200 only when the
